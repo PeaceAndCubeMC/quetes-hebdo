@@ -51,3 +51,8 @@ function getPotions(): array
 {
     return getElementsAndTags(RegistryType::POTION);
 }
+
+function getStructures(): array
+{
+    return getElementsAndTags(RegistryType::STRUCTURE);
+}

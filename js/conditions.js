@@ -5,6 +5,7 @@ document.addEventListener("DOMContentLoaded", function() {
     document.getElementById("trigger").addEventListener("change", function() {
         hideTargetDivs();
         showTargetDiv(this.value);
+        toggleAmountInput(this.value);
     });
 
     let table = new DataTable('#previousQuests', {
@@ -48,6 +49,21 @@ function showTargetDiv(value) {
             break;
         case "minecraft:voluntary_exile":
             document.getElementById("target-biome").style.display = "block";
+            break;
+        case "minecraft:location":
+            document.getElementById("target-structure").style.display = "block";
+            break;
+    }
+}
+
+function toggleAmountInput(value) {
+    switch (value) {
+        case "minecraft:location":
+            document.getElementById("amount").value = 1;
+            document.getElementById("amount").disabled = true;
+            break;
+        default:
+            document.getElementById("amount").disabled = false;
             break;
     }
 }

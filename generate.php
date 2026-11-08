@@ -44,6 +44,7 @@ if (isset($_POST)) {
     $item = $_POST["item"];
     $enchantment = $_POST["enchantment"];
     $biome = $_POST["biome"];
+    $structure = $_POST["structure"];
     $amount = $_POST["amount"];
 
     $questsPath = $_ENV["QUESTS_PATH"];
@@ -88,6 +89,9 @@ if (isset($_POST)) {
             break;
         case AdvancementTrigger::VOLUNTARY_EXILE:
             $value = $biome;
+            break;
+        case AdvancementTrigger::LOCATION:
+            $value = $structure;
             break;
     }
 
@@ -171,6 +175,17 @@ if (isset($_POST)) {
                         )
                     );
                 }
+                break;
+            case AdvancementTrigger::LOCATION:
+                $criterion["conditions"]["player"] = array(
+                    "type" => "minecraft:entity_properties",
+                    "entity" => "this",
+                    "predicate" => array(
+                        "location" => array(
+                            "structures" => withMinecraftPrefix($structure)
+                        )
+                    )
+                );
                 break;
         }
 

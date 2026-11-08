@@ -7,6 +7,7 @@ class AdvancementTrigger
     const CONSUME_ITEM = "minecraft:consume_item";
     const CRAFTER_RECIPE_CRAFTED = "minecraft:crafter_recipe_crafted";
     const ENCHANTED_ITEM = "minecraft:enchanted_item";
+    const LOCATION = "minecraft:location";
     const PLAYER_KILLED_ENTITY = "minecraft:player_killed_entity";
     const RECIPE_CRAFTED = "minecraft:recipe_crafted";
     const SUMMONED_ENTITY = "minecraft:summoned_entity";

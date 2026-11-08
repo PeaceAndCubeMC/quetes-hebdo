@@ -8,4 +8,5 @@ class RegistryType
     const ITEM = "item";
     const POTION = "potion";
     const RECIPE = "recipe";
+    const STRUCTURE = "worldgen/structure";
 }

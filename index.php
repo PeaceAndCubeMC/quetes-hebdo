@@ -77,6 +77,7 @@ if (!isset($_SESSION["loggedin"]) || $_SESSION["loggedin"] !== true) {
                     <option value="minecraft:consume_item">Item consommé</option>
                     <option value="minecraft:villager_trade">Trade avec un villageois</option>
                     <option value="minecraft:voluntary_exile">Déclenchement d'un raid</option>
+                    <option value="minecraft:location">Découverte d'une structure</option>
                 </select>
             </div>
 
@@ -168,6 +169,20 @@ if (!isset($_SESSION["loggedin"]) || $_SESSION["loggedin"] !== true) {
                 </select>
                 <input type="text" id="filter-biome" placeholder="Filtre" onkeyup="filterElements('filter-biome', 'biome')">
                 <button id="random" type="button" onclick="chooseRandomly('biome')">Choisir aléatoirement</button>
+            </div>
+
+            <div class="target" id="target-structure">
+                <label for="structure">Structure</label>
+                <select id="structure" name="structure">
+                    <?php
+                        $structures = getStructures();
+                        foreach ($structures as $structure) {
+                            echo "<option value='" . $structure . "'>" . $structure . "</option>";
+                        }
+                    ?>
+                </select>
+                <input type="text" id="filter-structure" placeholder="Filtre" onkeyup="filterElements('filter-structure', 'structure')">
+                <button id="random" type="button" onclick="chooseRandomly('structure')">Choisir aléatoirement</button>
             </div>
 
             <div id="note"></div>
