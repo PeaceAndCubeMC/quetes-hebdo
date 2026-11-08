@@ -74,12 +74,10 @@ if (isset($_POST)) {
             $value = $potion;
             break;
         case AdvancementTrigger::PLAYER_KILLED_ENTITY:
-            $value = $entity . ($biome !== ANY ? " - " . $biome : "");
-            break;
         case AdvancementTrigger::BRED_ANIMALS:
         case AdvancementTrigger::SUMMONED_ENTITY:
         case AdvancementTrigger::TAME_ANIMAL:
-            $value = $entity;
+            $value = $entity . ($biome !== ANY ? " - " . $biome : "");
             break;
         case AdvancementTrigger::ENCHANTED_ITEM:
             $value = $item . " - " . $enchantment;
@@ -108,6 +106,8 @@ if (isset($_POST)) {
                 $criterion["conditions"]["potion"]["potions"] = $potion;
                 break;
             case AdvancementTrigger::PLAYER_KILLED_ENTITY:
+            case AdvancementTrigger::SUMMONED_ENTITY:
+            case AdvancementTrigger::TAME_ANIMAL:
                 $criterion["conditions"]["entity"] = array(
                     "type" => "minecraft:entity_properties",
                     "entity" => "this",
@@ -121,16 +121,6 @@ if (isset($_POST)) {
                     );
                 }
                 break;
-            case AdvancementTrigger::SUMMONED_ENTITY:
-            case AdvancementTrigger::TAME_ANIMAL:
-                $criterion["conditions"]["entity"] = array(
-                    "type" => "minecraft:entity_properties",
-                    "entity" => "this",
-                    "predicate" => array(
-                        "entity_type" => withMinecraftPrefix($entity)
-                    )
-                );
-                break;
             case AdvancementTrigger::BRED_ANIMALS:
                 $criterion["conditions"]["child"] = array(
                     "type" => "minecraft:entity_properties",
@@ -139,6 +129,11 @@ if (isset($_POST)) {
                         "entity_type" => withMinecraftPrefix($entity)
                     )
                 );
+                if ($biome !== ANY) {
+                    $criterion["conditions"]["child"]["predicate"]["location"] = array(
+                        "biomes" => withMinecraftPrefix($biome)
+                    );
+                }
                 break;
             case AdvancementTrigger::ENCHANTED_ITEM:
                 if ($item !== ANY) {

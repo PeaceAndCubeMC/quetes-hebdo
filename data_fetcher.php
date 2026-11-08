@@ -49,5 +49,5 @@ function getBiomes(): array
 
 function getPotions(): array
 {
-    return getData(RegistryType::POTION);
+    return getElementsAndTags(RegistryType::POTION);
 }
