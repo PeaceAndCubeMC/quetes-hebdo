@@ -102,40 +102,48 @@ if (isset($_POST)) {
         switch ($trigger) {
             case AdvancementTrigger::RECIPE_CRAFTED:
             case AdvancementTrigger::CRAFTER_RECIPE_CRAFTED:
-                $criterion["conditions"]["recipe_id"] = $recipe;
+                $criterion["conditions"]["recipes"] = $recipe;
                 break;
             case AdvancementTrigger::BREWED_POTION:
-                $criterion["conditions"]["potion"] = $potion;
+                $criterion["conditions"]["potion"]["potions"] = $potion;
                 break;
             case AdvancementTrigger::PLAYER_KILLED_ENTITY:
                 $criterion["conditions"]["entity"] = array(
-                    "entity_type" => withMinecraftPrefix($entity)
+                    "type" => "minecraft:entity_properties",
+                    "entity" => "this",
+                    "predicate" => array(
+                        "entity_type" => withMinecraftPrefix($entity)
+                    )
                 );
                 if ($biome !== ANY) {
-                    $criterion["conditions"]["entity"]["location"] = array(
-                        "biomes" => isTag($biome)
-                            ? withMinecraftPrefix($biome)
-                            : array(withMinecraftPrefix($biome))
+                    $criterion["conditions"]["entity"]["predicate"]["location"] = array(
+                        "biomes" => withMinecraftPrefix($biome)
                     );
                 }
                 break;
             case AdvancementTrigger::SUMMONED_ENTITY:
             case AdvancementTrigger::TAME_ANIMAL:
                 $criterion["conditions"]["entity"] = array(
-                    "entity_type" => withMinecraftPrefix($entity)
+                    "type" => "minecraft:entity_properties",
+                    "entity" => "this",
+                    "predicate" => array(
+                        "entity_type" => withMinecraftPrefix($entity)
+                    )
                 );
                 break;
             case AdvancementTrigger::BRED_ANIMALS:
                 $criterion["conditions"]["child"] = array(
-                    "entity_type" => withMinecraftPrefix($entity)
+                    "type" => "minecraft:entity_properties",
+                    "entity" => "this",
+                    "predicate" => array(
+                        "entity_type" => withMinecraftPrefix($entity)
+                    )
                 );
                 break;
             case AdvancementTrigger::ENCHANTED_ITEM:
                 if ($item !== ANY) {
                     $criterion["conditions"]["item"] = array(
-                        "items" => isTag($item)
-                            ? withMinecraftPrefix($item)
-                            : array(withMinecraftPrefix($item))
+                        "items" => withMinecraftPrefix($item)
                     );
                 }
                 if ($enchantment !== ANY) {
@@ -152,36 +160,34 @@ if (isset($_POST)) {
             case AdvancementTrigger::VILLAGER_TRADE:
                 if ($item !== ANY) {
                     $criterion["conditions"]["item"] = array(
-                        "items" => isTag($item)
-                            ? withMinecraftPrefix($item)
-                            : array(withMinecraftPrefix($item))
+                        "items" => withMinecraftPrefix($item)
                     );
                 }
                 break;
             case AdvancementTrigger::VOLUNTARY_EXILE:
                 if ($biome !== ANY) {
-                    $criterion["conditions"]["player"] = [
-                        array(
-                            "condition" => "minecraft:entity_properties",
-                            "entity" => "this",
-                            "predicate" => array(
-                                "location" => array(
-                                    "biomes" => isTag($biome)
-                                        ? withMinecraftPrefix($biome)
-                                        : array(withMinecraftPrefix($biome))
-                                )
+                    $criterion["conditions"]["player"] = array(
+                        "type" => "minecraft:entity_properties",
+                        "entity" => "this",
+                        "predicate" => array(
+                            "location" => array(
+                                "biomes" => withMinecraftPrefix($biome)
                             )
                         )
-                    ];
+                    );
                 }
                 break;
         }
 
         if ($i > 1) {
             if (array_key_exists("player", $criterion["conditions"])) {
-                $criterion["conditions"]["player"][0]["predicate"] += addPlayerAdvancementCheck($advancementPath, $i - 1);
+                $criterion["conditions"]["player"]["predicate"] += addPlayerAdvancementCheck($advancementPath, $i - 1);
             } else {
-                $criterion["conditions"]["player"] = addPlayerAdvancementCheck($advancementPath, $i - 1);
+                $criterion["conditions"]["player"] = array(
+                    "type" => "minecraft:entity_properties",
+                    "entity" => "this",
+                    "predicate" => addPlayerAdvancementCheck($advancementPath, $i - 1)
+                );
             }
         }
 
