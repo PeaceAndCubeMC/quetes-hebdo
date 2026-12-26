@@ -78,6 +78,7 @@ if (!isset($_SESSION["loggedin"]) || $_SESSION["loggedin"] !== true) {
                     <option value="minecraft:villager_trade">Trade avec un villageois</option>
                     <option value="minecraft:voluntary_exile">Déclenchement d'un raid</option>
                     <option value="minecraft:location">Découverte d'une structure</option>
+                    <option value="minecraft:cured_zombie_villager">Zombie-villageois soigné</option>
                 </select>
             </div>
 
@@ -153,6 +154,38 @@ if (!isset($_SESSION["loggedin"]) || $_SESSION["loggedin"] !== true) {
                 </select>
                 <input type="text" id="filter-enchantment" placeholder="Filtre" onkeyup="filterElements('filter-enchantment', 'enchantment')">
                 <button id="random" type="button" onclick="chooseRandomly('enchantment')">Choisir aléatoirement</button>
+            </div>
+
+            <div class="target" id="target-villager-profession">
+                <label for="villager-profession">Profession de villageois</label>
+                <select id="villager-profession" name="villager-profession">
+                    <?php
+                        echo "<option value='*'>*</option>";
+
+                        $professions = getVillagerProfessions();
+                        foreach ($professions as $profession) {
+                            echo "<option value='" . $profession . "'>" . $profession . "</option>";
+                        }
+                    ?>
+                </select>
+                <input type="text" id="filter-villager-profession" placeholder="Filtre" onkeyup="filterElements('filter-villager-profession', 'villager-profession')">
+                <button id="random" type="button" onclick="chooseRandomly('villager-profession')">Choisir aléatoirement</button>
+            </div>
+
+            <div class="target" id="target-villager-type">
+                <label for="villager-type">Type de villageois</label>
+                <select id="villager-type" name="villager-type">
+                    <?php
+                        echo "<option value='*'>*</option>";
+
+                        $types = getVillagerTypes();
+                        foreach ($types as $type) {
+                            echo "<option value='" . $type . "'>" . $type . "</option>";
+                        }
+                    ?>
+                </select>
+                <input type="text" id="filter-villager-type" placeholder="Filtre" onkeyup="filterElements('filter-villager-type', 'villager-type')">
+                <button id="random" type="button" onclick="chooseRandomly('villager-type')">Choisir aléatoirement</button>
             </div>
 
             <div class="target" id="target-biome">

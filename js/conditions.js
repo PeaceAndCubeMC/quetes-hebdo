@@ -53,6 +53,12 @@ function showTargetDiv(value) {
         case "minecraft:location":
             document.getElementById("target-structure").style.display = "block";
             break;
+        case "minecraft:cured_zombie_villager":
+            document.getElementById("target-villager-profession").style.display = "block";
+            document.getElementById("target-villager-type").style.display = "block";
+            document.getElementById("target-biome").style.display = "block";
+            document.getElementById("note").innerHTML = "Note : Il s'agit du biome dans lequel le zombie-villageois a été soigné.";
+            break;
     }
 }
 

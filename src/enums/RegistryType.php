@@ -9,4 +9,6 @@ class RegistryType
     const POTION = "potion";
     const RECIPE = "recipe";
     const STRUCTURE = "worldgen/structure";
+    const VILLAGER_PROFESSION = "villager_profession";
+    const VILLAGER_TYPE = "villager_type";
 }

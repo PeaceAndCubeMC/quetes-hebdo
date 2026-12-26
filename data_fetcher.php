@@ -56,3 +56,13 @@ function getStructures(): array
 {
     return getElementsAndTags(RegistryType::STRUCTURE);
 }
+
+function getVillagerProfessions(): array
+{
+    return getData(RegistryType::VILLAGER_PROFESSION);
+}
+
+function getVillagerTypes(): array
+{
+    return getData(RegistryType::VILLAGER_TYPE);
+}

@@ -45,6 +45,8 @@ if (isset($_POST)) {
     $enchantment = $_POST["enchantment"];
     $biome = $_POST["biome"];
     $structure = $_POST["structure"];
+    $villagerProfession = $_POST["villager-profession"];
+    $villagerType = $_POST["villager-type"];
     $amount = $_POST["amount"];
 
     $questsPath = $_ENV["QUESTS_PATH"];
@@ -92,6 +94,9 @@ if (isset($_POST)) {
             break;
         case AdvancementTrigger::LOCATION:
             $value = $structure;
+            break;
+        case AdvancementTrigger::CURED_ZOMBIE_VILLAGER:
+            $value = $villagerProfession . " - " . $villagerType . " - " . $biome;
             break;
     }
 
@@ -186,6 +191,25 @@ if (isset($_POST)) {
                         )
                     )
                 );
+                break;
+            case AdvancementTrigger::CURED_ZOMBIE_VILLAGER:
+                $zombiePredicate = array();
+                if ($villagerProfession !== ANY) {
+                    $zombiePredicate["nbt"]["VillagerData"]["profession"] = withMinecraftPrefix($villagerProfession);
+                }
+                if ($villagerType !== ANY) {
+                    $zombiePredicate["nbt"]["VillagerData"]["type"] = withMinecraftPrefix($villagerType);
+                }
+                if ($biome !== ANY) {
+                    $zombiePredicate["location"]["biomes"] = withMinecraftPrefix($biome);
+                }
+                if (!empty($zombiePredicate)) {
+                    $criterion["conditions"]["zombie"] = array(
+                        "type" => "minecraft:entity_properties",
+                        "entity" => "this",
+                        "predicate" => $zombiePredicate
+                    );
+                }
                 break;
         }
 
