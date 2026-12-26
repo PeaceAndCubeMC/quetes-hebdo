@@ -1,16 +1,12 @@
 <?php
 
-require __DIR__ . "/vendor/autoload.php";
-include(__DIR__ . "/db.php");
+require_once __DIR__ . "/vendor/autoload.php";
+require_once __DIR__ . "/auth.php";
 
 $dotenv = Dotenv\Dotenv::createImmutable(__DIR__);
 $dotenv->load();
 
-session_start();
-if (!isset($_SESSION["loggedin"]) || $_SESSION["loggedin"] !== true) {
-    header("Location: login.php");
-    exit;
-}
+authenticate();
 
 $synchronizationScript = $_ENV["SYNCHRONIZATION_SCRIPT"];
 
