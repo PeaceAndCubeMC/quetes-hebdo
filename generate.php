@@ -201,6 +201,8 @@ if (isset($_POST)) {
             }
         }
 
+        // transform [] into {}
+        $criterion["conditions"] = (object) $criterion["conditions"];
         $advancement["criteria"][$i] = $criterion;
     }
 
