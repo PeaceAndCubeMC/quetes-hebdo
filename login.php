@@ -5,16 +5,20 @@ require_once __DIR__ . "/vendor/autoload.php";
 $dotenv = Dotenv\Dotenv::createImmutable(__DIR__);
 $dotenv->load();
 
+session_start();
+
 if (isset($_POST) && isset($_POST["username"]) && isset($_POST["password"])) {
     $username = $_POST["username"];
     $password = $_POST["password"];
 
-    if ($username == $_ENV["USERNAME"] && $password == $_ENV["PASSWORD"]) {
-        session_start();
+    if (hash_equals($_ENV["USERNAME"], $username) && hash_equals($_ENV["PASSWORD"], $password)) {
+        session_regenerate_id(true);
         $_SESSION["username"] = $username;
-        $_SESSION["password"] = $password;
         $_SESSION["loggedin"] = true;
         header("Location: index.php");
+        exit();
+    } else {
+        $error = "Identifiants incorrects.";
     }
 }
 
@@ -40,6 +44,11 @@ if (isset($_POST) && isset($_POST["username"]) && isset($_POST["password"])) {
             <label for="password">Mot de passe</label>
             <input type="password" id="password" name="password" placeholder="Mot de passe" required>
         </div>
+        <?php if (isset($error)): ?>
+            <p style="color: #dc3545;">
+                <?= htmlspecialchars($error, ENT_QUOTES, "UTF-8") ?>
+            </p>
+        <?php endif; ?>
         <div>
             <input type="submit" value="Se connecter">
         </div>

@@ -29,10 +29,10 @@ function getQuests(): void
         extract($row);
 
         echo "<tr>
-            <td>$name</td>
-            <td>$trigger</td>
-            <td>$value</td>
-            <td>$amount</td>
+            <td>" . htmlspecialchars($name, ENT_QUOTES, "UTF-8") . "</td>
+            <td>" . htmlspecialchars($trigger, ENT_QUOTES, "UTF-8") . "</td>
+            <td>" . htmlspecialchars($value, ENT_QUOTES, "UTF-8") . "</td>
+            <td>" . htmlspecialchars($amount, ENT_QUOTES, "UTF-8") . "</td>
         </tr>";
     }
 }

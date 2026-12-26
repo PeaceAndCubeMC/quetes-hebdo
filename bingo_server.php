@@ -1,7 +1,12 @@
 <?php
 
 require_once __DIR__ . "/vendor/autoload.php";
-require_once __DIR__ . "auth.php";
+require_once __DIR__ . "/auth.php";
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    exit;
+}
 
 $dotenv = Dotenv\Dotenv::createImmutable(__DIR__);
 $dotenv->load();
@@ -14,7 +19,13 @@ if (empty($startScript) || empty($stopScript)) {
     sendResponse(503, "Bingo server screen is not configured properly.");
 }
 
-$action = $_POST["action"];
+$action = $_POST["action"] ?? null;
+
+if (!in_array($action, ["start", "stop"], true)) {
+    http_response_code(400);
+    exit("Invalid action");
+}
+
 if ($action === "start") {
     execute($startScript);
 } elseif ($action === "stop") {

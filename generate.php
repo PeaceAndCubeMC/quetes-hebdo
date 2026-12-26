@@ -5,6 +5,11 @@ require_once __DIR__ . "/auth.php";
 require_once __DIR__ . "/db.php";
 require_once __DIR__ . "/src/enums/AdvancementTrigger.php";
 
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    exit;
+}
+
 $dotenv = Dotenv\Dotenv::createImmutable(__DIR__);
 $dotenv->load();
 
