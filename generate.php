@@ -3,6 +3,7 @@
 require_once __DIR__ . "/vendor/autoload.php";
 require_once __DIR__ . "/auth.php";
 require_once __DIR__ . "/db.php";
+require_once __DIR__ . "/src/data/QuestParameters.php";
 require_once __DIR__ . "/src/enums/AdvancementTrigger.php";
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -34,218 +35,207 @@ $advancementTemplate = array(
     )
 );
 
-if (isset($_POST)) {
-    $week = $_POST["week"];
-    $year = $_POST["year"];
-    $icon = $_POST["icon"];
-    $description = $_POST["description"];
-    $trigger = $_POST["trigger"];
-    $recipe = $_POST["recipe"];
-    $potion = $_POST["potion"];
-    $entity = $_POST["entity"];
-    $item = $_POST["item"];
-    $enchantment = $_POST["enchantment"];
-    $biome = $_POST["biome"];
-    $structure = $_POST["structure"];
-    $villagerProfession = $_POST["villager-profession"];
-    $villagerType = $_POST["villager-type"];
-    $amount = $_POST["amount"];
+try {
+    $params = new QuestParameters($_POST);
+} catch (InvalidArgumentException $e) {
+    http_response_code(400);
+    exit($e->getMessage());
+}
 
-    $questsPath = $_ENV["QUESTS_PATH"];
-    if (!str_ends_with($questsPath, "/")) {
-        $questsPath .= "/";
-    }
+$questsPath = $_ENV["QUESTS_PATH"];
+if (!str_ends_with($questsPath, "/")) {
+    $questsPath .= "/";
+}
 
-    $advancementFileName = $year . "-" . str_pad($week, 2, "0", STR_PAD_LEFT);
+$advancementFileName = $params->year . "-" . str_pad($params->week, 2, "0", STR_PAD_LEFT);
 
-    // count existing quests starting with the same name in the folder
-    $existingQuests = count(glob($questsPath . $advancementFileName . "*"));
-    $advancementFileName .= "-" . ($existingQuests + 1);
+// count existing quests starting with the same name in the folder
+$existingQuests = count(glob($questsPath . $advancementFileName . "*"));
+$advancementFileName .= "-" . ($existingQuests + 1);
 
-    $advancementPath = "peaceandcube:quetes/" . $advancementFileName;
+$advancementPath = "peaceandcube:quetes/" . $advancementFileName;
 
-    $advancement = $advancementTemplate;
+$advancement = $advancementTemplate;
 
-    $advancement["display"]["icon"]["id"] = MINECRAFT_PREFIX . $icon;
-    $advancement["display"]["title"] = getAdvancementTitle($week, $year);
-    $advancement["display"]["description"] = $description;
+$advancement["display"]["icon"]["id"] = MINECRAFT_PREFIX . $params->icon;
+$advancement["display"]["title"] = getAdvancementTitle($params->week, $params->year);
+$advancement["display"]["description"] = $params->description;
 
-    switch ($trigger) {
+switch ($params->trigger) {
+    case AdvancementTrigger::RECIPE_CRAFTED:
+    case AdvancementTrigger::CRAFTER_RECIPE_CRAFTED:
+        $value = $params->recipe;
+        break;
+    case AdvancementTrigger::BREWED_POTION:
+        $value = $params->potion;
+        break;
+    case AdvancementTrigger::PLAYER_KILLED_ENTITY:
+    case AdvancementTrigger::BRED_ANIMALS:
+    case AdvancementTrigger::SUMMONED_ENTITY:
+    case AdvancementTrigger::TAME_ANIMAL:
+        $value = $params->entity . ($params->biome !== ANY ? " - " . $params->biome : "");
+        break;
+    case AdvancementTrigger::ENCHANTED_ITEM:
+        $value = $params->item . " - " . $params->enchantment;
+        break;
+    case AdvancementTrigger::CONSUME_ITEM:
+    case AdvancementTrigger::VILLAGER_TRADE:
+        $value = $params->item;
+        break;
+    case AdvancementTrigger::VOLUNTARY_EXILE:
+        $value = $params->biome;
+        break;
+    case AdvancementTrigger::LOCATION:
+        $value = $params->structure;
+        break;
+    case AdvancementTrigger::CURED_ZOMBIE_VILLAGER:
+        $value = $params->villagerProfession . " - " . $params->villagerType . " - " . $params->biome;
+        break;
+}
+
+for ($i = $params->amount; $i > 0; $i--) {
+    $criterion = array(
+        "trigger" => $params->trigger,
+        "conditions" => array()
+    );
+
+    switch ($params->trigger) {
         case AdvancementTrigger::RECIPE_CRAFTED:
         case AdvancementTrigger::CRAFTER_RECIPE_CRAFTED:
-            $value = $recipe;
+            $criterion["conditions"]["recipes"] = $params->recipe;
             break;
         case AdvancementTrigger::BREWED_POTION:
-            $value = $potion;
+            $criterion["conditions"]["potion"]["potions"] = $params->potion;
             break;
         case AdvancementTrigger::PLAYER_KILLED_ENTITY:
-        case AdvancementTrigger::BRED_ANIMALS:
         case AdvancementTrigger::SUMMONED_ENTITY:
         case AdvancementTrigger::TAME_ANIMAL:
-            $value = $entity . ($biome !== ANY ? " - " . $biome : "");
+            $criterion["conditions"]["entity"] = array(
+                "type" => "minecraft:entity_properties",
+                "entity" => "this",
+                "predicate" => array(
+                    "entity_type" => withMinecraftPrefix($params->entity)
+                )
+            );
+            if ($params->biome !== ANY) {
+                $criterion["conditions"]["entity"]["predicate"]["location"] = array(
+                    "biomes" => withMinecraftPrefix($params->biome)
+                );
+            }
+            break;
+        case AdvancementTrigger::BRED_ANIMALS:
+            $criterion["conditions"]["child"] = array(
+                "type" => "minecraft:entity_properties",
+                "entity" => "this",
+                "predicate" => array(
+                    "entity_type" => withMinecraftPrefix($params->entity)
+                )
+            );
+            if ($params->biome !== ANY) {
+                $criterion["conditions"]["child"]["predicate"]["location"] = array(
+                    "biomes" => withMinecraftPrefix($params->biome)
+                );
+            }
             break;
         case AdvancementTrigger::ENCHANTED_ITEM:
-            $value = $item . " - " . $enchantment;
+            if ($params->item !== ANY) {
+                $criterion["conditions"]["item"] = array(
+                    "items" => withMinecraftPrefix($params->item)
+                );
+            }
+            if ($params->enchantment !== ANY) {
+                $criterion["conditions"]["item"]["predicates"] = array(
+                    "minecraft:enchantments" => array(
+                        array(
+                            "enchantments" => withMinecraftPrefix($params->enchantment)
+                        )
+                    )
+                );
+            }
             break;
         case AdvancementTrigger::CONSUME_ITEM:
         case AdvancementTrigger::VILLAGER_TRADE:
-            $value = $item;
+            if ($params->item !== ANY) {
+                $criterion["conditions"]["item"] = array(
+                    "items" => withMinecraftPrefix($params->item)
+                );
+            }
             break;
         case AdvancementTrigger::VOLUNTARY_EXILE:
-            $value = $biome;
-            break;
-        case AdvancementTrigger::LOCATION:
-            $value = $structure;
-            break;
-        case AdvancementTrigger::CURED_ZOMBIE_VILLAGER:
-            $value = $villagerProfession . " - " . $villagerType . " - " . $biome;
-            break;
-    }
-
-    for ($i = $amount; $i > 0; $i--) {
-        $criterion = array(
-            "trigger" => $trigger,
-            "conditions" => array()
-        );
-
-        switch ($trigger) {
-            case AdvancementTrigger::RECIPE_CRAFTED:
-            case AdvancementTrigger::CRAFTER_RECIPE_CRAFTED:
-                $criterion["conditions"]["recipes"] = $recipe;
-                break;
-            case AdvancementTrigger::BREWED_POTION:
-                $criterion["conditions"]["potion"]["potions"] = $potion;
-                break;
-            case AdvancementTrigger::PLAYER_KILLED_ENTITY:
-            case AdvancementTrigger::SUMMONED_ENTITY:
-            case AdvancementTrigger::TAME_ANIMAL:
-                $criterion["conditions"]["entity"] = array(
-                    "type" => "minecraft:entity_properties",
-                    "entity" => "this",
-                    "predicate" => array(
-                        "entity_type" => withMinecraftPrefix($entity)
-                    )
-                );
-                if ($biome !== ANY) {
-                    $criterion["conditions"]["entity"]["predicate"]["location"] = array(
-                        "biomes" => withMinecraftPrefix($biome)
-                    );
-                }
-                break;
-            case AdvancementTrigger::BRED_ANIMALS:
-                $criterion["conditions"]["child"] = array(
-                    "type" => "minecraft:entity_properties",
-                    "entity" => "this",
-                    "predicate" => array(
-                        "entity_type" => withMinecraftPrefix($entity)
-                    )
-                );
-                if ($biome !== ANY) {
-                    $criterion["conditions"]["child"]["predicate"]["location"] = array(
-                        "biomes" => withMinecraftPrefix($biome)
-                    );
-                }
-                break;
-            case AdvancementTrigger::ENCHANTED_ITEM:
-                if ($item !== ANY) {
-                    $criterion["conditions"]["item"] = array(
-                        "items" => withMinecraftPrefix($item)
-                    );
-                }
-                if ($enchantment !== ANY) {
-                    $criterion["conditions"]["item"]["predicates"] = array(
-                        "minecraft:enchantments" => array(
-                            array(
-                                "enchantments" => withMinecraftPrefix($enchantment)
-                            )
-                        )
-                    );
-                }
-                break;
-            case AdvancementTrigger::CONSUME_ITEM:
-            case AdvancementTrigger::VILLAGER_TRADE:
-                if ($item !== ANY) {
-                    $criterion["conditions"]["item"] = array(
-                        "items" => withMinecraftPrefix($item)
-                    );
-                }
-                break;
-            case AdvancementTrigger::VOLUNTARY_EXILE:
-                if ($biome !== ANY) {
-                    $criterion["conditions"]["player"] = array(
-                        "type" => "minecraft:entity_properties",
-                        "entity" => "this",
-                        "predicate" => array(
-                            "location" => array(
-                                "biomes" => withMinecraftPrefix($biome)
-                            )
-                        )
-                    );
-                }
-                break;
-            case AdvancementTrigger::LOCATION:
+            if ($params->biome !== ANY) {
                 $criterion["conditions"]["player"] = array(
                     "type" => "minecraft:entity_properties",
                     "entity" => "this",
                     "predicate" => array(
                         "location" => array(
-                            "structures" => withMinecraftPrefix($structure)
+                            "biomes" => withMinecraftPrefix($params->biome)
                         )
                     )
                 );
-                break;
-            case AdvancementTrigger::CURED_ZOMBIE_VILLAGER:
-                $zombiePredicate = array();
-                if ($villagerProfession !== ANY) {
-                    $zombiePredicate["nbt"]["VillagerData"]["profession"] = withMinecraftPrefix($villagerProfession);
-                }
-                if ($villagerType !== ANY) {
-                    $zombiePredicate["nbt"]["VillagerData"]["type"] = withMinecraftPrefix($villagerType);
-                }
-                if ($biome !== ANY) {
-                    $zombiePredicate["location"]["biomes"] = withMinecraftPrefix($biome);
-                }
-                if (!empty($zombiePredicate)) {
-                    $criterion["conditions"]["zombie"] = array(
-                        "type" => "minecraft:entity_properties",
-                        "entity" => "this",
-                        "predicate" => $zombiePredicate
-                    );
-                }
-                break;
-        }
-
-        if ($i > 1) {
-            if (array_key_exists("player", $criterion["conditions"])) {
-                $criterion["conditions"]["player"]["predicate"] += addPlayerAdvancementCheck($advancementPath, $i - 1);
-            } else {
-                $criterion["conditions"]["player"] = array(
+            }
+            break;
+        case AdvancementTrigger::LOCATION:
+            $criterion["conditions"]["player"] = array(
+                "type" => "minecraft:entity_properties",
+                "entity" => "this",
+                "predicate" => array(
+                    "location" => array(
+                        "structures" => withMinecraftPrefix($params->structure)
+                    )
+                )
+            );
+            break;
+        case AdvancementTrigger::CURED_ZOMBIE_VILLAGER:
+            $zombiePredicate = array();
+            if ($params->villagerProfession !== ANY) {
+                $zombiePredicate["nbt"]["VillagerData"]["profession"] = withMinecraftPrefix($params->villagerProfession);
+            }
+            if ($params->villagerType !== ANY) {
+                $zombiePredicate["nbt"]["VillagerData"]["type"] = withMinecraftPrefix($params->villagerType);
+            }
+            if ($params->biome !== ANY) {
+                $zombiePredicate["location"]["biomes"] = withMinecraftPrefix($params->biome);
+            }
+            if (!empty($zombiePredicate)) {
+                $criterion["conditions"]["zombie"] = array(
                     "type" => "minecraft:entity_properties",
                     "entity" => "this",
-                    "predicate" => addPlayerAdvancementCheck($advancementPath, $i - 1)
+                    "predicate" => $zombiePredicate
                 );
             }
+            break;
+    }
+
+    if ($i > 1) {
+        if (array_key_exists("player", $criterion["conditions"])) {
+            $criterion["conditions"]["player"]["predicate"] += addPlayerAdvancementCheck($advancementPath, $i - 1);
+        } else {
+            $criterion["conditions"]["player"] = array(
+                "type" => "minecraft:entity_properties",
+                "entity" => "this",
+                "predicate" => addPlayerAdvancementCheck($advancementPath, $i - 1)
+            );
         }
-
-        // transform [] into {}
-        $criterion["conditions"] = (object) $criterion["conditions"];
-        $advancement["criteria"][$i] = $criterion;
     }
 
-    if (!file_exists("advancements")) {
-        mkdir("advancements", 0777, true);
-    }
-
-    // create advancement file
-    $advancementFile = fopen("advancements/" . $advancementFileName . ".json", "w");
-    fwrite($advancementFile, json_encode($advancement, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
-    fclose($advancementFile);
-
-    // copy file to quests path
-    copy("advancements/" . $advancementFileName . ".json", $questsPath . $advancementFileName . ".json");
-    // save to sqlite
-    addQuest($advancementFileName, $trigger, $value, $amount);
+    // transform [] into {}
+    $criterion["conditions"] = (object) $criterion["conditions"];
+    $advancement["criteria"][$i] = $criterion;
 }
+
+if (!file_exists("advancements")) {
+    mkdir("advancements", 0777, true);
+}
+
+// create advancement file
+$advancementFile = fopen("advancements/" . $advancementFileName . ".json", "w");
+fwrite($advancementFile, json_encode($advancement, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+fclose($advancementFile);
+
+// copy file to quests path
+copy("advancements/" . $advancementFileName . ".json", $questsPath . $advancementFileName . ".json");
+// save to sqlite
+addQuest($advancementFileName, $params->trigger, $value, $params->amount);
 
 function isTag(string $value): bool
 {
@@ -260,7 +250,7 @@ function withMinecraftPrefix(string $value): string
     return MINECRAFT_PREFIX . $value;
 }
 
-function getAdvancementTitle($week, $year): string
+function getAdvancementTitle(int $week, int $year): string
 {
     $date = new DateTime();
     $date->setISODate($year, $week);
@@ -271,7 +261,7 @@ function getAdvancementTitle($week, $year): string
     return ltrim($startDay, "0") . " " . translateMonthToFrench($startMonth) . " - " . ltrim($endDay, "0") . " " . translateMonthToFrench($endMonth);
 }
 
-function translateMonthToFrench($month): string
+function translateMonthToFrench(string $month): string
 {
     $map = array(
         "01" => "janvier",
@@ -290,7 +280,7 @@ function translateMonthToFrench($month): string
     return $map[$month];
 }
 
-function addPlayerAdvancementCheck($advancementPath, $index): array
+function addPlayerAdvancementCheck(string $advancementPath, int $index): array
 {
     return array(
         "type_specific/player" => array(
