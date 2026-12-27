@@ -33,11 +33,11 @@ if ($action === "start") {
 }
 
 function execute(string $script) {
-    $output = exec("sh " . $script);
+    $output = exec("sh " . escapeshellarg($script));
     sendResponse(empty($output) ? 200 : 409, $output);
 }
 
-function sendResponse($code, $reason = null) {
+function sendResponse(int $code, $reason = null) {
     $code = intval($code);
     header(trim("HTTP/1.1 $code $reason"));
     exit();

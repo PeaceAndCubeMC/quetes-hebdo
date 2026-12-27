@@ -21,12 +21,12 @@ if (empty($synchronizationScript)) {
 
 executeScript($synchronizationScript);
 
-function executeScript($script) {
-    $output = exec("sh " . $script);
+function executeScript(string $script) {
+    $output = exec("sh " . escapeshellarg($script));
     sendResponse(200, $output);
 }
 
-function sendResponse($code, $reason = null) {
+function sendResponse(int $code, $reason = null) {
     $code = intval($code);
     header(trim("HTTP/1.1 $code $reason"));
     exit();

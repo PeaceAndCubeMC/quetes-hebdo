@@ -85,6 +85,7 @@ authenticate();
                     <?php
                         $recipes = getRecipes();
                         foreach ($recipes as $recipe) {
+                            $recipe = htmlspecialchars($recipe, ENT_QUOTES, "UTF-8");
                             echo "<option value='" . $recipe . "'>" . $recipe . "</option>";
                         }
                     ?>
@@ -99,6 +100,7 @@ authenticate();
                     <?php
                         $potions = getPotions();
                         foreach ($potions as $potion) {
+                            $potion = htmlspecialchars($potion, ENT_QUOTES, "UTF-8");
                             echo "<option value='" . $potion . "'>" . $potion . "</option>";
                         }
                     ?>
@@ -113,6 +115,7 @@ authenticate();
                     <?php
                         $entityTypes = getEntityTypes();
                         foreach ($entityTypes as $entityType) {
+                            $entityType = htmlspecialchars($entityType, ENT_QUOTES, "UTF-8");
                             echo "<option value='" . $entityType . "'>" . $entityType . "</option>";
                         }
                     ?>
@@ -129,6 +132,7 @@ authenticate();
 
                         $items = getItems(true);
                         foreach ($items as $item) {
+                            $item = htmlspecialchars($item, ENT_QUOTES, "UTF-8");
                             echo "<option value='" . $item . "'>" . $item . "</option>";
                         }
                     ?>
@@ -145,6 +149,7 @@ authenticate();
 
                         $enchantments = getEnchantments();
                         foreach ($enchantments as $enchantment) {
+                            $enchantment = htmlspecialchars($enchantment, ENT_QUOTES, "UTF-8");
                             echo "<option value='" . $enchantment . "'>" . $enchantment . "</option>";
                         }
                     ?>
@@ -161,6 +166,7 @@ authenticate();
 
                         $professions = getVillagerProfessions();
                         foreach ($professions as $profession) {
+                            $profession = htmlspecialchars($profession, ENT_QUOTES, "UTF-8");
                             echo "<option value='" . $profession . "'>" . $profession . "</option>";
                         }
                     ?>
@@ -177,6 +183,7 @@ authenticate();
 
                         $types = getVillagerTypes();
                         foreach ($types as $type) {
+                            $type = htmlspecialchars($type, ENT_QUOTES, "UTF-8");
                             echo "<option value='" . $type . "'>" . $type . "</option>";
                         }
                     ?>
@@ -193,6 +200,7 @@ authenticate();
 
                         $biomes = getBiomes();
                         foreach ($biomes as $biome) {
+                            $biome = htmlspecialchars($biome, ENT_QUOTES, "UTF-8");
                             echo "<option value='" . $biome . "'>" . $biome . "</option>";
                         }
                     ?>
@@ -207,6 +215,7 @@ authenticate();
                     <?php
                         $structures = getStructures();
                         foreach ($structures as $structure) {
+                            $structure = htmlspecialchars($structure, ENT_QUOTES, "UTF-8");
                             echo "<option value='" . $structure . "'>" . $structure . "</option>";
                         }
                     ?>
