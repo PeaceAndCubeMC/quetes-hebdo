@@ -5,6 +5,7 @@ require_once __DIR__ . "/data_fetcher.php";
 require_once __DIR__ . "/db.php";
 
 authenticate();
+$_SESSION["delete_quest_token"] ??= bin2hex(random_bytes(32));
 
 ?>
 
@@ -237,12 +238,17 @@ authenticate();
     </form>
 
     <h2>Liste des quêtes précédentes</h2>
+    <form id="deleteQuest" method="post" action="delete_quest.php">
+        <input type="hidden" name="token" value="<?= $_SESSION["delete_quest_token"] ?>">
+        <input type="hidden" name="id">
+    </form>
     <table id="previousQuests">
         <thead>
             <th>Nom</th>
             <th>Type de condition</th>
             <th>Valeur</th>
             <th>Nombre de fois</th>
+            <th>Action</th>
         </thead>
         <tbody>
             <?php getQuests() ?>

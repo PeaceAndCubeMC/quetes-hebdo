@@ -33,8 +33,16 @@ function getQuests(): void
             <td>" . htmlspecialchars($trigger, ENT_QUOTES, "UTF-8") . "</td>
             <td>" . htmlspecialchars($value, ENT_QUOTES, "UTF-8") . "</td>
             <td>" . htmlspecialchars($amount, ENT_QUOTES, "UTF-8") . "</td>
+            <td><button type='button' class='delete-quest' value='" . (int) $id . "'>Supprimer</button></td>
         </tr>";
     }
+}
+
+function deleteQuest(PDO $pdo, int $id): void
+{
+    $request = $pdo->prepare("DELETE FROM quests WHERE id = :id");
+    $request->bindValue(":id", $id, PDO::PARAM_INT);
+    $request->execute();
 }
 
 function addQuest(string $name, string $trigger, string $value, int $amount): void

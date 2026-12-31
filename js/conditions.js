@@ -8,9 +8,22 @@ document.addEventListener("DOMContentLoaded", function() {
         toggleAmountInput(this.value);
     });
 
-    let table = new DataTable('#previousQuests', {
+    new DataTable('#previousQuests', {
         paging: false,
-        order: [[0, 'desc']]
+        order: [[0, 'desc']],
+        columnDefs: [{ targets: -1, orderable: false, searchable: false }]
+    });
+
+    document.getElementById("previousQuests").addEventListener("click", function(event) {
+        const button = event.target.closest("button.delete-quest");
+        if (!button) return;
+
+        const name = button.closest("tr").cells[0].textContent;
+        if (confirm(`Supprimer « ${name} » de l’historique ?`)) {
+            const form = document.getElementById("deleteQuest");
+            form.elements.namedItem("id").value = button.value;
+            form.requestSubmit();
+        }
     });
 });
 
